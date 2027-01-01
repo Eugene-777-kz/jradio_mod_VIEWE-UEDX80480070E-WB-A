@@ -1,4 +1,4 @@
-# _VIEWE-UEDX80480070E-WB-A (7", 800x480)
+# VIEWE-UEDX80480070E-WB-A (7", 800x480)
 
 Сборка: ESP-IDF 5.5.x. Перед первой сборкой удалить старые build/ и sdkconfig.
 
