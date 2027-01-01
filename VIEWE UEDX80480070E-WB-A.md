@@ -2,12 +2,12 @@
 
 Сборка: ESP-IDF 5.5.x. Перед первой сборкой удалить старые build/ и sdkconfig.
 
-idf.py -p COMx erase-flash
-idf.py -p COMx flash
-idf.py -p COMx littlefs-flash
+- idf.py -p COMx erase-flash
+- idf.py -p COMx flash
+- idf.py -p COMx littlefs-flash
 
 ## Пины
-RGB и тайминги: `components/board/include/display/sunton_8048s070.h`.
+RGB и тайминги: `components/board/include/display/viewe_uedx80480070.h`.
 Остальное: `board_options.h` (подсветка 2, тач 19/20, I2S 17/44/18, SD 10/11/12/13).
 
 ## Если что-то не так
