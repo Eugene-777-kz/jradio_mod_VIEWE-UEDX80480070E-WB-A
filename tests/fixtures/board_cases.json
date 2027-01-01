@@ -1,0 +1,802 @@
+{
+  "comment": [
+    "Shared by tests/test_board_config.c and tests/test_web_hardware.js, so the",
+    "firmware and the wiring editor give one board the same answer. Each case",
+    "is base with csv read over it; errors and warnings are the rules answers,",
+    "normalised as in both tests and sorted. Written by hand: a changed answer",
+    "is a decision, made here, not a regeneration."
+  ],
+  "base": "# key,value\nboard_format,1\nboard_name,\nmodule,esp32s3_n16r8\ndisplay,st7796s_480_320\nspi2_sclk,12\nspi2_mosi,11\nspi3_sclk,41\nspi3_mosi,42\nspi3_miso,40\ni2s0_bclk,18\ni2s0_lrck,17\ni2s0_dout,16\ni2s0_din,none\ni2s0_mclk,none\nuart1_tx,none\nuart1_rx,none\ni2c0_sda,none\ni2c0_scl,none\ntft_spi,2\ntft_cs,10\ntft_dc,47\ntft_reset,rst\ntft_backlight,2\nencoder_right,5\nencoder_left,7\nencoder_button,6\nencoder_pullups,1\nencoder_buttons,0\nencoder2_right,none\nencoder2_left,none\nencoder2_button,none\nbutton_sleep,21\nbutton_quick_menu,45\nbutton_prev,46\nbutton_next,9\nbuttons_pullups,1\nir_receiver,none\ndac,pcm5102\ndac_i2s,0\ndac_mute,none\nspdif_out,none\ndac_mono,0\ndac_i2c,0\ndac_address,0x10\ndac_gain,13\namp_enable,none\namp_on_level,1\nperipheral_power,none\nperipheral_power_on_level,1\nusb_dp,20\nusb_dm,19\nsd_spi,3\nsd_cs,1\neth_spi,3\neth_cs,none\neth_int,none\neth_rst,none\nbluetooth,none\nbt_uart,1\nbt_i2s,0\nbt_din,none\nfm_tuner,none\nfm_i2c,0\nfm_i2s,none\nadc,none\nadc_i2s,0\nrtc,none\nrtc_i2c,0\nlight_sensor,none\nlight_i2c,0\nlight_address,0x23\ntouch,none\ntouch_i2c,0\ntouch_int,none\nyandex_music,1\ndlna,1\n",
+  "cases": [
+    {
+      "name": "the README board as it is",
+      "csv": "",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the author's board: module, mute, amplifier, power switch, receiver",
+      "csv": "display,ili9488_480_320\nbluetooth,jradio_bt\nuart1_tx,13\nuart1_rx,14\ndac_mute,15\namp_enable,39\nperipheral_power,38\nir_receiver,4",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a button on the display's chip select",
+      "csv": "button_next,10",
+      "errors": [
+        "pin_conflict 10"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a card select on a pin of its own bus",
+      "csv": "sd_cs,41",
+      "errors": [
+        "pin_conflict 41"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a pin the octal PSRAM drives",
+      "csv": "button_prev,36",
+      "errors": [
+        "pin_psram button_prev 36"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a pin of the console",
+      "csv": "dac_mute,43",
+      "errors": [
+        "pin_console dac_mute 43"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a USB pin taken for something else",
+      "csv": "amp_enable,20",
+      "errors": [
+        "pin_conflict 20",
+        "pin_usb amp_enable 20"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the USB pair moved",
+      "csv": "usb_dp,21",
+      "errors": [
+        "pin_conflict 21",
+        "usb_pin_fixed usb_dp 21"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a pin that is not on the header",
+      "csv": "encoder_left,30",
+      "errors": [
+        "pin_not_on_header encoder_left 30"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a required pin left out",
+      "csv": "tft_dc,none",
+      "errors": [
+        "pin_missing tft_dc"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the card without its MISO",
+      "csv": "spi3_miso,none",
+      "errors": [
+        "bus_unwired sd spi3_miso"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a bus nobody is on holds no pins",
+      "csv": "sd_cs,none\nbutton_next,41",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a W5500 beside the card, its interrupt and reset wired",
+      "csv": "eth_cs,38\neth_int,4\neth_rst,14",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a W5500's reset on the module's, beside the display's",
+      "csv": "eth_cs,38\neth_rst,rst",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a W5500 on the card's select",
+      "csv": "eth_cs,1",
+      "errors": [
+        "pin_conflict 1"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a W5500 alone holds the bus the card left",
+      "csv": "sd_cs,none\neth_cs,38\nbutton_next,41",
+      "errors": [
+        "pin_conflict 41"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a W5500 with its bus half wired",
+      "csv": "sd_cs,none\neth_cs,38\nspi3_miso,none",
+      "errors": [
+        "bus_unwired eth spi3_miso"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the module switched on with its UART unwired",
+      "csv": "bluetooth,jradio_bt",
+      "errors": [
+        "bus_unwired bluetooth uart1_rx",
+        "bus_unwired bluetooth uart1_tx"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "values that are not of their kind",
+      "csv": "dac,tda1543\nencoder_buttons,2",
+      "errors": [
+        "bad_value dac",
+        "bad_value encoder_buttons"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the notes: no wake from 38 or 48, a select off IOMUX",
+      "csv": "button_sleep,38\nir_receiver,48\ntft_cs,4",
+      "errors": [],
+      "warnings": [
+        "ir_not_rtc ir_receiver 48",
+        "sleep_not_rtc button_sleep 38",
+        "spi_not_iomux tft_cs 4"
+      ],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "rst only where the reset pad is meant",
+      "csv": "tft_reset,rst\nencoder_button,rst",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 1
+    },
+    {
+      "name": "keys the chip decides are read past, unknown ones kept aside",
+      "csv": "haptics,drv2605\nspi2_sclk,5",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 1,
+      "bad_lines": 0
+    },
+    {
+      "name": "the touch panel on I2C0 with its interrupt line",
+      "csv": "touch,ft6336u\ni2c0_sda,8\ni2c0_scl,3\ntouch_int,38",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "no encoder where the touch panel drives the menus",
+      "csv": "touch,ft6336u\ni2c0_sda,8\ni2c0_scl,3\nencoder_right,none\nencoder_left,none\nencoder_button,none",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "no encoder and no touch panel: nothing to drive the menus",
+      "csv": "encoder_right,none\nencoder_left,none\nencoder_button,none",
+      "errors": [
+        "pin_missing encoder_right"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "an encoder half wired next to a touch panel",
+      "csv": "touch,ft6336u\ni2c0_sda,8\ni2c0_scl,3\nencoder_left,none\nencoder_button,none",
+      "errors": [
+        "pin_missing encoder_button",
+        "pin_missing encoder_left"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the touch panel with no I2C wired",
+      "csv": "touch,ft6336u",
+      "errors": [
+        "bus_unwired touch i2c0_scl",
+        "bus_unwired touch i2c0_sda"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a touch chip there is no driver for",
+      "csv": "touch,xpt2046\ni2c0_sda,8\ni2c0_scl,3",
+      "errors": [
+        "bad_value touch"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the tuner switched on with its I2C unwired",
+      "csv": "fm_tuner,rda5807",
+      "errors": [
+        "bus_unwired fm i2c0_scl",
+        "bus_unwired fm i2c0_sda"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the tuner on I2C0, SDA 8 and SCL 3",
+      "csv": "fm_tuner,rda5807\ni2c0_sda,8\ni2c0_scl,3",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the I2C bus on a button pin",
+      "csv": "fm_tuner,rda5807\ni2c0_sda,9\ni2c0_scl,3",
+      "errors": [
+        "pin_conflict 9"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "I2C pins kept while the tuner is off hold nothing",
+      "csv": "i2c0_sda,9\ni2c0_scl,3",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the tuner sending over I2S with no data line",
+      "csv": "fm_tuner,rda5807\ni2c0_sda,8\ni2c0_scl,3\nfm_i2s,0",
+      "errors": [
+        "bus_unwired fm i2s0_din"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the tuner over I2S on GPIO 39",
+      "csv": "fm_tuner,rda5807\ni2c0_sda,8\ni2c0_scl,3\nfm_i2s,0\ni2s0_din,39",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the data line on the amplifier pin",
+      "csv": "fm_tuner,rda5807\ni2c0_sda,8\ni2c0_scl,3\nfm_i2s,0\ni2s0_din,39\namp_enable,39",
+      "errors": [
+        "pin_conflict 39"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a bus the tuner does not name is a bad value",
+      "csv": "fm_tuner,rda5807\ni2c0_sda,8\ni2c0_scl,3\nfm_i2s,1",
+      "errors": [
+        "bad_value fm_i2s"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a DAC not offered yet: the UDA1334A has a driver but no board has tried it",
+      "csv": "dac,uda1334a",
+      "errors": [
+        "bad_value dac"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "comments, spaces and CRLF",
+      "csv": "# a comment\r\n  button_next , 10 \r\n\r\n",
+      "errors": [
+        "pin_conflict 10"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "an ADC with no master clock",
+      "csv": "adc,pcm1808\ni2s0_din,39",
+      "errors": [
+        "bus_unwired adc i2s0_mclk"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "an ADC with its data line and clock",
+      "csv": "adc,pcm1808\ni2s0_din,39\ni2s0_mclk,14",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "an ADC and the tuner's own I2S output on one input line",
+      "csv": "fm_tuner,rda5807\ni2c0_sda,8\ni2c0_scl,3\nfm_i2s,0\nadc,pcm1808\ni2s0_din,39\ni2s0_mclk,14",
+      "errors": [
+        "adc_with_fm_i2s adc"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the master clock on the data line's pin",
+      "csv": "adc,pcm1808\ni2s0_din,39\ni2s0_mclk,39",
+      "errors": [
+        "pin_conflict 39"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the data line and clock left in the file with no ADC and no tuner sound hold nothing",
+      "csv": "i2s0_din,39\ni2s0_mclk,39\namp_enable,39",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a BH1750 on I2C0 with no pins named",
+      "csv": "light_sensor,bh1750\n",
+      "errors": [
+        "bus_unwired light i2c0_scl",
+        "bus_unwired light i2c0_sda"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a BH1750 at 0x5c beside the clock and the tuner",
+      "csv": "fm_tuner,rda5807\nrtc,ds3231\nlight_sensor,bh1750\nlight_address,0x5c\ni2c0_sda,8\ni2c0_scl,3\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a light sensor address its ADDR pin cannot strap is a bad value",
+      "csv": "light_sensor,bh1750\nlight_address,0x24\ni2c0_sda,8\ni2c0_scl,3\n",
+      "errors": [
+        "bad_value light_address"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a DS3231 on I2C0 with no pins named",
+      "csv": "rtc,ds3231\n",
+      "errors": [
+        "bus_unwired rtc i2c0_scl",
+        "bus_unwired rtc i2c0_sda"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a DS3231 on I2C0, SDA 8 and SCL 3",
+      "csv": "rtc,ds3231\ni2c0_sda,8\ni2c0_scl,3\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the clock and the tuner share I2C0",
+      "csv": "fm_tuner,rda5807\nrtc,ds1307\ni2c0_sda,8\ni2c0_scl,3\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the clock's I2C on a button pin",
+      "csv": "rtc,ds3231\ni2c0_sda,9\ni2c0_scl,3\n",
+      "errors": [
+        "pin_conflict 9"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a clock the firmware does not know is a bad value",
+      "csv": "rtc,pcf8563\ni2c0_sda,8\ni2c0_scl,3\n",
+      "errors": [
+        "bad_value rtc"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a module the firmware is not built for is a bad value",
+      "csv": "module,esp32s3_n8r2\n",
+      "errors": [
+        "bad_value module"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the peripheral switch on GPIO 48 floats in deep sleep",
+      "csv": "peripheral_power,48\n",
+      "errors": [
+        "power_on_vdd_spi peripheral_power 48"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a 1.8 V module warns about the display's DC on GPIO 47",
+      "csv": "module,esp32s3_n16r8v\n",
+      "errors": [],
+      "warnings": [
+        "pin_1v8 tft_dc 47"
+      ],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a 1.8 V module with nothing on 47 or 48 says nothing",
+      "csv": "module,esp32s3_n16r8v\ntft_dc,4\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the SSM3582 with its I2C unwired",
+      "csv": "dac,ssm3582",
+      "errors": [
+        "bus_unwired dac i2c0_scl",
+        "bus_unwired dac i2c0_sda"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the SSM3582 with Bluetooth left to clock the bus",
+      "csv": "dac,ssm3582\ni2c0_sda,8\ni2c0_scl,3\nbluetooth,jradio_bt\nuart1_tx,13\nuart1_rx,14",
+      "errors": [
+        "bt_needs_din bt_din"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the SSM3582 with Bluetooth through the S3",
+      "csv": "dac,ssm3582\ni2c0_sda,8\ni2c0_scl,3\nbluetooth,jradio_bt\nuart1_tx,13\nuart1_rx,14\nbt_din,15",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the SSM3582 on I2C0, strapped to 0x1a, at 16 dB",
+      "csv": "dac,ssm3582\ni2c0_sda,8\ni2c0_scl,3\ndac_address,0x1a\ndac_gain,16",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the ES9038Q2M on its four wires",
+      "csv": "dac,es9038q2m",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the ES9038Q2M with Bluetooth left to clock the bus",
+      "csv": "dac,es9038q2m\nbluetooth,jradio_bt\nuart1_tx,13\nuart1_rx,14",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a PCM5102 asks nothing of I2C, whatever its SSM3582 rows say",
+      "csv": "dac_address,0x1f\ndac_gain,21",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "an SSM3582 address its straps cannot make",
+      "csv": "dac,ssm3582\ni2c0_sda,8\ni2c0_scl,3\ndac_address,0x20",
+      "errors": [
+        "bad_value dac_address"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the SSM3582 at 0x10 beside the tuner, which answers there",
+      "csv": "dac,ssm3582\ni2c0_sda,8\ni2c0_scl,3\nfm_tuner,rda5807",
+      "errors": [
+        "dac_address_taken dac_address"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the SSM3582 at 0x14 beside the tuner",
+      "csv": "dac,ssm3582\ni2c0_sda,8\ni2c0_scl,3\nfm_tuner,rda5807\ndac_address,0x14",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "S/PDIF alone, no DAC and no I2S bus",
+      "csv": "dac,none\nspdif_out,38\ni2s0_bclk,none\ni2s0_lrck,none\ni2s0_dout,none",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "no DAC, S/PDIF on the DAC's old data pin",
+      "csv": "dac,none\nspdif_out,16",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "no DAC and no S/PDIF pin",
+      "csv": "dac,none",
+      "errors": [
+        "pin_missing spdif_out"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "S/PDIF on GPIO 0, which the divider would hold low at reset",
+      "csv": "spdif_out,0",
+      "errors": [
+        "spdif_on_boot_pin spdif_out 0"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "no DAC, Bluetooth with the module playing a phone itself",
+      "csv": "dac,none\nspdif_out,38\nbluetooth,jradio_bt\nuart1_tx,13\nuart1_rx,14",
+      "errors": [
+        "bt_needs_din_no_dac bt_din"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "no DAC, the tuner's I2S still wants the clocks",
+      "csv": "dac,none\nspdif_out,38\ni2s0_bclk,none\nfm_tuner,rda5807\ni2c0_sda,8\ni2c0_scl,3\nfm_i2s,0\ni2s0_din,39",
+      "errors": [
+        "bus_unwired fm i2s0_bclk"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the JC3248W535: its glass on the board's own QSPI tracks, no D/C, the card on 10-13",
+      "csv": "display,axs15231b_480_320\ntft_cs,45\ntft_dc,none\ntft_backlight,1\nencoder_right,6\nencoder_left,7\nencoder_button,9\nbutton_sleep,none\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\ni2s0_bclk,42\ni2s0_lrck,2\ni2s0_dout,41\nsd_cs,10\nspi3_sclk,12\nspi3_mosi,11\nspi3_miso,13\nusb_dp,none\nusb_dm,none\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the JC3248W535 standing up: the same QSPI tracks and no D/C",
+      "csv": "display,axs15231b_320_480\ntft_cs,45\ntft_dc,none\ntft_backlight,1\nencoder_right,6\nencoder_left,7\nencoder_button,9\nbutton_sleep,none\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\ni2s0_bclk,42\ni2s0_lrck,2\ni2s0_dout,41\nsd_cs,10\nspi3_sclk,12\nspi3_mosi,11\nspi3_miso,13\nusb_dp,none\nusb_dm,none\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the JC3248W535's display TE is soldered, so taken",
+      "csv": "display,axs15231b_480_320\ntft_cs,45\ntft_dc,none\ntft_backlight,1\nbutton_sleep,38\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\nsd_cs,none\n",
+      "errors": [
+        "pin_conflict 38"
+      ],
+      "warnings": [
+        "sleep_not_rtc button_sleep 38"
+      ],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the NS4168 amplifier in the DAC's place, mixed to mono",
+      "csv": "dac,ns4168\ndac_mono,1",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a button on one of the JC3248W535's display lines",
+      "csv": "display,axs15231b_480_320\ntft_cs,45\ntft_dc,none\ntft_backlight,2\nbutton_sleep,21\nbutton_quick_menu,none\nsd_cs,none\n",
+      "errors": [
+        "pin_conflict 21"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the ES3C28P as it comes: an ES8311 on I2C0 beside the touch chip, its master clock on 4, the card in SPI mode on the SDMMC slot",
+      "csv": "display,ili9341_320_240\nspi3_sclk,38\nspi3_mosi,40\nspi3_miso,39\ni2s0_bclk,5\ni2s0_lrck,7\ni2s0_dout,8\ni2s0_mclk,4\ni2c0_sda,16\ni2c0_scl,15\ntft_dc,46\ntft_backlight,45\nencoder_right,none\nencoder_left,none\nencoder_button,none\nbutton_sleep,none\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\ndac,es8311\ndac_address,0x18\namp_enable,1\namp_on_level,0\nusb_dp,none\nsd_cs,47\ntouch,ft6336u\ntouch_int,17\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the ES3C28P with a PCM5102 of its own on the expansion socket: the codec and the board's amplifier left alone",
+      "csv": "display,ili9341_320_240\nspi3_sclk,38\nspi3_mosi,40\nspi3_miso,39\ni2s0_bclk,21\ni2s0_lrck,14\ni2s0_dout,3\ni2s0_mclk,none\ni2c0_sda,16\ni2c0_scl,15\ntft_dc,46\ntft_backlight,45\nencoder_right,none\nencoder_left,none\nencoder_button,none\nbutton_sleep,none\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\ndac,pcm5102\namp_enable,none\nusb_dp,none\nsd_cs,47\ntouch,ft6336u\ntouch_int,17\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "the ES3N28P: the ES3C28P without its touch panel, an encoder on the expansion socket",
+      "csv": "display,ili9341_320_240\nspi3_sclk,38\nspi3_mosi,40\nspi3_miso,39\ni2s0_bclk,5\ni2s0_lrck,7\ni2s0_dout,8\ni2s0_mclk,4\ni2c0_sda,16\ni2c0_scl,15\ntft_dc,46\ntft_backlight,45\nencoder_right,21\nencoder_left,14\nencoder_button,3\nbutton_sleep,none\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\ndac,es8311\ndac_address,0x18\namp_enable,1\namp_on_level,0\nusb_dp,none\nsd_cs,47\ntouch,none\ntouch_int,none\n",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "an ES8311 with no master clock to run off",
+      "csv": "display,ili9341_320_240\nspi3_sclk,38\nspi3_mosi,40\nspi3_miso,39\ni2s0_bclk,5\ni2s0_lrck,7\ni2s0_dout,8\ni2s0_mclk,4\ni2c0_sda,16\ni2c0_scl,15\ntft_dc,46\ntft_backlight,45\nencoder_right,none\nencoder_left,none\nencoder_button,none\nbutton_sleep,none\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\ndac,es8311\ndac_address,0x18\namp_enable,1\namp_on_level,0\nusb_dp,none\nsd_cs,47\ntouch,ft6336u\ntouch_int,17\ni2s0_mclk,none\n",
+      "errors": [
+        "bus_unwired dac i2s0_mclk"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "an ES8311 with no I2C to be set up over",
+      "csv": "display,ili9341_320_240\nspi3_sclk,38\nspi3_mosi,40\nspi3_miso,39\ni2s0_bclk,5\ni2s0_lrck,7\ni2s0_dout,8\ni2s0_mclk,4\ni2c0_sda,16\ni2c0_scl,15\ntft_dc,46\ntft_backlight,45\nencoder_right,none\nencoder_left,none\nencoder_button,none\nbutton_sleep,none\nbutton_quick_menu,none\nbutton_prev,none\nbutton_next,none\ndac,es8311\ndac_address,0x18\namp_enable,1\namp_on_level,0\nusb_dp,none\nsd_cs,47\ntouch,ft6336u\ntouch_int,17\ni2c0_sda,none\ntouch,none\n",
+      "errors": [
+        "bus_unwired dac i2c0_sda",
+        "pin_missing encoder_right"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a second encoder on free pins",
+      "csv": "encoder2_right,4\nencoder2_left,8\nencoder2_button,14",
+      "errors": [],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a second encoder half wired",
+      "csv": "encoder2_right,4",
+      "errors": [
+        "pin_missing encoder2_button",
+        "pin_missing encoder2_left"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    },
+    {
+      "name": "a second encoder on the first's line",
+      "csv": "encoder2_right,5\nencoder2_left,8\nencoder2_button,14",
+      "errors": [
+        "pin_conflict 5"
+      ],
+      "warnings": [],
+      "unknown_keys": 0,
+      "bad_lines": 0
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# Quad I/O, not ESP-IDF's default DIO. Three users' N16R8 boards would not
+# start at all on DIO 80 MHz: the bootloader read the image and checked it,
+# then the app, once the MSPI bus was set up beside the octal PSRAM, fetched
+# 0xffffffff out of flash where its code is and died - an IllegalInstruction
+# in early startup, or a hang until the RTC watchdog. PSRAM at 40 MHz did not
+# help; QOUT did, and QIO 80 MHz - what Arduino and yoRadio use on these
+# boards - did too. QIO is also the fastest way to read the flash: address
+# and data on four lines instead of two, which every cache miss for code,
+# fonts and tables now pays half of.
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+# Pool reserved for allocations that must be internal (DMA descriptors, task
+# stacks). The hardware AES driver takes MALLOC_CAP_DMA memory for every TLS
+# record, and PSRAM never carries that flag; with the I2S DMA buffers holding
+# ~16 KB during playback, this pool is what HTTPS streaming competes for.
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=32768
+# Plain malloc() below this size prefers internal RAM. The ESP-IDF default of
+# 16384 sends almost every allocation in this firmware there, crowding out the
+# DMA-capable memory the panel and lwIP need, so only the smallest,
+# latency-sensitive allocations stay internal. Measured with the hardware AES
+# below and the USB host up: every HTTPS source opened at 256.
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=256
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# The icon faces. None of these is decoration: the text faces are DejaVu with
+# no symbol block at all, so every LV_SYMBOL_* on the device is drawn in one of
+# these, and 14 is additionally LVGL's own LV_FONT_DEFAULT.
+#
+# 24 is what the 320 px panels use for a row's mark, 32 what the 480x320 one
+# does, and 48 is the single large glyph - the note in an empty cover tile,
+# the Yandex pairing code. A layout that names a size not listed here fails
+# the build in ui_fonts.h rather than at the link.
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_24=y
+CONFIG_LV_FONT_MONTSERRAT_32=y
+CONFIG_LV_FONT_MONTSERRAT_48=y
+# Our own faces are RLE-compressed by lv_font_conv: 110 KB less flash on the
+# 480x320 build, glyphs unpacked as they are drawn. The large title faces are
+# not, since the player's running title redraws them every step and stuttered
+# more (Ден, 2026-12-19) - see tools/gen_ui_fonts.sh. LVGL's Montserrat above
+# is built in and not affected.
+CONFIG_LV_USE_FONT_COMPRESSED=y
+# The screensaver renders its clock block once into an off-screen bitmap and
+# moves the bitmap: drawing the 112 px digits afresh cost 170 ms a frame.
+CONFIG_LV_USE_SNAPSHOT=y
+# The settings screen turns its address band into a QR code on a click, which
+# is the only way a phone gets to the web UI without someone typing an IP by
+# hand - and in setup mode the only way it joins the box's access point at all.
+CONFIG_LV_USE_QRCODE=y
+# LVGL's own heap: every object and style, and at draw time every layer and
+# draw task, comes out of it. It is not internal SRAM - LV_MEM_POOL_ALLOC is
+# lvgl_pool_alloc(), which takes PSRAM and falls back to internal - so this
+# number costs the tight heap nothing.
+#
+# The default 64 KB left 9 KB free once the six screens were built: 85% used
+# before a single frame was drawn, measured with lv_mem_monitor() on
+# 2026-09-03. Nothing had failed yet, but a refresh allocates as it draws, and
+# with CONFIG_LV_USE_LOG off there is no report when it cannot - LVGL neither
+# says so nor stops, and the panel simply keeps the last thing written to it.
+# Room to add a screen is worth more here than PSRAM is.
+CONFIG_LV_MEM_SIZE_KILOBYTES=192
+CONFIG_FREERTOS_HZ=1000
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x8000
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+# The decode loop reads the socket once per decoded frame, and a frame is held
+# by a blocking I2S write - about 85 ms for FLAC. So the most a station can
+# deliver is one receive window per frame, and a 16 KB window put the ceiling
+# at roughly 140 KB/s once a French server's round trip is counted. That is
+# under what 48 kHz 24-bit FLAC needs: those stations ran at 86% of real time
+# with ~120 underruns per 10 s until this was doubled, and at 98-100% after.
+# 48 KB was measured too and is far worse - 23-73% with hundreds of underruns,
+# the window outgrowing what the Wi-Fi RX buffers can absorb.
+CONFIG_LWIP_TCP_WND_DEFAULT=32768
+# Has to cover the window in MSS-sized segments: 32768/1440 is 22.8.
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=24
+CONFIG_LOG_MAXIMUM_LEVEL_DEBUG=y
+# Off, not on: with the dynamic buffer ESP-IDF reads each record's 5-byte
+# header into an array on the stack of esp_mbedtls_add_rx_buffer, and the
+# radio's stream socket is non-blocking. A TCP segment that ended inside a
+# header returned WANT_READ with part of it read, the next call started from a
+# fresh array, and the record came out garbled: "read error -0x7200"
+# (INVALID_RECORD) and a reconnect every minute or two on
+# radiorecord.hostingradio.ru (forum, v1.13.1). The buffers it saved are in
+# PSRAM anyway (EXTERNAL_MEM_ALLOC below): about 20 KB of it per connection.
+# CONFIG_MBEDTLS_DYNAMIC_BUFFER is not set
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+# CONFIG_MBEDTLS_INTERNAL_MEM_ALLOC is not set
+CONFIG_HTTPD_WS_SUPPORT=y
+# Keep the whole network path on core 0, where the Wi-Fi task is already
+# pinned. The lwIP task runs at priority 18 - above everything this project
+# creates - so leaving it unpinned let it preempt the audio decoder on core 1
+# mid-stream.
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
+# Must cover the httpd session pool (WEB_SOCKET_SERVER_SOCKET_CAPACITY, see
+# web_socket.h) plus the internet radio's streaming HTTP client socket and a
+# few spares for DNS/mDNS lookups. The pool is 12 with six WebSocket clients,
+# and 16 left exactly the three spares that rule asks for. The weather task
+# added a client socket of its own on a timer (2026-09-11), which is the
+# stream, a Yandex or DLNA fetch and the weather all wanting one at once with
+# nothing left over; twenty is that with margin, at a few dozen bytes a slot.
+# Not the cause of the ERR_CONNECTION_RESET a browser gets on one of its
+# parallel asset requests - that reproduced with the weather off, and lives
+# in the httpd's own twelve-socket pool with lru_purge off.
+CONFIG_LWIP_MAX_SOCKETS=20
+# Nothing here speaks IPv6: no source file references it, autoconfig was off,
+# and the router hands out IPv4. Measured cost of leaving it on: 33 KB of
+# flash and 1.8 KB of internal SRAM, the latter being the scarce one - TLS
+# needs DMA-capable internal memory, which is what made HTTPS streams fail
+# before. Note this also fixes TCP_MSS at 1440: that value is the IPv6 ceiling
+# (1500 - 40 - 20), and only an IPv4-only build may raise it to 1460.
+# CONFIG_LWIP_IPV6 is not set
+# VFS slots. The default is 8, and this firmware peaks at exactly that:
+# /dev/uart and friends, /littlefs, /usb0 and /sd0. That is one too few,
+# because esp_vfs_register_fs() refuses on `s_vfs_count >= VFS_MAX_COUNT`
+# before it ever looks for a free slot - and s_vfs_count is a high-water mark
+# that esp_vfs_unregister() never lowers. So once the peak touches the limit,
+# every later registration fails with ESP_ERR_NO_MEM even though slots are
+# free, and the SD card - which registers and unregisters on every visit to
+# its source - never mounts again until a reboot.
+CONFIG_VFS_MAX_COUNT=12
+# Two FAT volumes: the USB flash drive at /usb0 and the SD card at /sd0. Two is
+# also the IDF default, so this line only pins it - dropping it to one would
+# leave whichever mounted second with nowhere to go.
+CONFIG_FATFS_VOLUME_COUNT=2
+# Without long-file-name support
+# readdir() returns 8.3 aliases, which makes a music browser useless: a track
+# named in Russian comes back as "______~1.MP3", identical for every such file.
+# UTF-8 API encoding hands those names straight to LVGL and the web UI, and
+# code page 866 keeps the DOS short-name aliases Cyrillic rather than 437.
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+CONFIG_FATFS_API_ENCODING_UTF_8=y
+CONFIG_FATFS_CODEPAGE_866=y
+# One lost segment used to cost the whole window. Without SACK the sender
+# retransmits everything from the loss onwards, and with room for only four
+# out-of-order packets - the default - everything that arrives behind the gap
+# is thrown away and has to come again. At 128 kbps that is invisible; at the
+# 1.2 Mbps of a 24-bit FLAC station it is most of a second each time, and the
+# backlog never got above 16 KB no matter how big the buffer was. With SACK on,
+# the same station holds 130 KB of backlog.
+#
+# Twelve, not the 24 this line asked for until 2026-09-02: Kconfig's range is
+# 0-12, so 24 was silently dropped on every reconfigure and the device ran the
+# default 4 the whole time - including for the measurement above, which is
+# therefore about SACK alone. Twelve was then measured against 4 on the same
+# FLAC station with alternating builds: 1 underrun per 90 s against 7, and
+# never worse. Both are swamped by how the link behaves minute to minute, so
+# this is a small edge and not the cure; what the ticking actually came from is
+# RADIO_HTTP_STREAM_TIMEOUT_MS in internet_radio.c.
+CONFIG_LWIP_TCP_SACK_OUT=y
+CONFIG_LWIP_TCP_OOSEQ_MAX_PBUFS=12
+
+# The Bluetooth link's task keeps its 8 KB stack in PSRAM - see bt_link.c:
+# internal RAM is what the decoder task and TLS need, and on the ILI9488 the
+# link's stack was the difference between Yandex Music playing and not.
+CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY=y
+
+# mDNS (<host>.local) keeps its memory and its task's stack in PSRAM. Left
+# internal, it took 7 KB off the largest internal block, which is what the
+# decoder's stack and TLS are cut from; from PSRAM, starting it cost 644 bytes
+# of internal RAM. There is no console to give its commands to.
+CONFIG_MDNS_TASK_CREATE_FROM_SPIRAM=y
+CONFIG_MDNS_MEMORY_ALLOC_SPIRAM=y
+# CONFIG_MDNS_ENABLE_CONSOLE_CLI is not set
+
+# Waking by remote: the boot after a deep sleep either lights the screen for
+# our Power key or goes straight back down for anybody else's remote, and
+# both are felt as the delay after the press. Verifying the 2.6 MB image costs
+# 0.6 s and the PSRAM memory test 0.4 s, on every boot; neither buys anything
+# a board that ran fine a moment ago needs.
+CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP=y
+# CONFIG_SPIRAM_MEMTEST is not set
+
+# Hardware AES, back on. It was switched off on 2026-09-23 (714aa3a) because
+# HTTPS died with "esp-aes: Failed to allocate memory" on a fully fitted board,
+# and the software AES that replaced it crackled: a user's bisect landed on
+# exactly that commit, and with this line alone his radio went quiet again.
+# Measured on the fitted bench with the USB host up and a drive in it: radio
+# over HTTPS and HLS, Yandex across track changes, GitHub - no allocation
+# failure, down to a largest DMA block of 1728 bytes. The driver no longer
+# wants a record-sized contiguous block.
+CONFIG_MBEDTLS_HARDWARE_AES=y
+
+# The bootloader keeps an update on probation until the new firmware says it
+# is well (ota_update_confirm_after_boot, thirty seconds after app_main); a
+# reset before that starts the previous firmware again. Since v1.6.1, with
+# the two OTA slots of partitions.csv - a factory slot would wipe the state
+# this keeps. The bootloader is only written by cable, so a board updated
+# over the network from an older one has no rollback until its next cable
+# flash.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# The W5500 driver. Whether a board has one is board.csv's to say at boot
+# (eth_cs), so every build carries it: 19 KB of flash and 34 bytes of RAM
+# (2026-12-19), the rest only once a chip is named.
+CONFIG_ETH_SPI_ETHERNET_W5500=y
+
+# Sunton ESP32-8048S070 RGB panel: keeps the picture steady while flash is written
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+CONFIG_LCD_RGB_RESTART_IN_VSYNC=y

@@ -1,0 +1,58 @@
+# ESP-IDF generated output
+build/
+managed_components/
+
+# Local ESP-IDF configuration and generated files
+sdkconfig
+sdkconfig.old
+sdkconfig.*.old
+
+# Runtime/user data in LittleFS
+data/config/wifi.json
+data/config/wifi.tmp
+data/config/yandex.json
+# The OpenWeatherMap key: a secret, like the token above.
+data/config/weather.json
+data/config/*.tmp
+
+# Python, editor and OS files
+__pycache__/
+*.py[cod]
+.vscode/.ropeproject/
+.vscode/.history/
+# The ESP-IDF extension writes an absolute path to the local install into this
+.vscode/settings.json
+# Written by the same extension for clangd: it strips the GCC flags clangd does
+# not understand, and it names this machine's toolchain to do it.
+.clangd
+.DS_Store
+
+# Internal session notes and agent planning
+SESSION_CONTEXT.md
+.superpowers/
+docs/
+.scratch/
+.worktrees/
+# Agent skills installed by `npx skills add`: .agents/ holds them, .claude/ is
+# symlinks into it, and the lock file names the upstream repository. All three
+# are this machine's tooling, not the firmware.
+.agents/
+.claude/
+skills-lock.json
+*.md
+!README.md
+!README.en.md
+# The pages the READMEs link into. `docs/` above stays ignored - that one is
+# internal agent notes; `doc/` is the documentation that ships with the project.
+!doc/*.md
+
+# Local photos and scratch images of the device
+img/
+
+# External audit reports and idea drafts
+audit/
+release/
+
+# One board's own pins, and any copy of that file
+board_options.local.h
+board_options.local.h.*
