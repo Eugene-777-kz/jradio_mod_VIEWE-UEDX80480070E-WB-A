@@ -595,6 +595,8 @@ static bool IRAM_ATTR board_lcd_color_transfer_done(esp_lcd_panel_io_handle_t pa
     return higher_priority_task_woken == pdTRUE;
 }
 
+#define BACKLIGHT_FADE_MS 600U
+
 esp_err_t board_backlight_set(uint8_t percent)
 {
     if (percent > 100) {
@@ -606,9 +608,12 @@ esp_err_t board_backlight_set(uint8_t percent)
     if (percent > 0 && percent < BACKLIGHT_MIN_PERCENT) percent = BACKLIGHT_MIN_PERCENT;
 #endif
     const uint32_t duty = (BACKLIGHT_MAX_DUTY * percent) / 100U;
-    ESP_RETURN_ON_ERROR(ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty), TAG,
-                        "set backlight duty failed");
-    return ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+    /* Faded, not stepped: a jump in the backlight's current (the screensaver
+     * coming on) is heard as a click through the DAC's supply. A fade still
+     * running is stopped first, so the caller never waits for it. */
+    (void)ledc_fade_stop(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+    return ledc_set_fade_time_and_start(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty,
+                                        BACKLIGHT_FADE_MS, LEDC_FADE_NO_WAIT);
 }
 
 static esp_err_t board_backlight_init(void)
@@ -636,6 +641,7 @@ static esp_err_t board_backlight_init(void)
     if (wiring()->tft_backlight >= 0) (void)gpio_hold_dis(wiring()->tft_backlight);
     ESP_RETURN_ON_ERROR(ledc_timer_config(&timer_config), TAG, "configure PWM timer failed");
     ESP_RETURN_ON_ERROR(ledc_channel_config(&channel_config), TAG, "configure PWM channel failed");
+    ESP_RETURN_ON_ERROR(ledc_fade_func_install(0), TAG, "install PWM fade failed");
     return board_backlight_set(0);
 }
 
@@ -1836,7 +1842,11 @@ esp_err_t board_audio_set_enabled(bool enabled)
              * hearing that is the whole point of the pin. */
             board_amp_drive(false);
             // S/PDIF goes on, with silence: see s_tx_running.
-            result = s_spdif_on ? ESP_OK : board_tx_off();
+            /* PCM5102: BCLK and LRCK stay running between tracks. Stopping
+             * them powers the DAC down, which clicks on a board with XSMT
+             * tied high. The DMA clocks out zeros meanwhile (auto_clear). */
+            const bool keep_clock = s_spdif_on || wiring()->dac == DAC_PCM5102;
+            result = keep_clock ? ESP_OK : board_tx_off();
         }
         if (result == ESP_OK) {
             s_audio_enabled = enabled;
@@ -1901,6 +1911,13 @@ esp_err_t board_audio_set_sample_rate(uint32_t sample_rate)
         !s_spdif_on && s_dac_muted && board_audio_decimator() != NULL
             ? audio_decimate_factor(sample_rate)
             : 1U;
+    /* Same line rate as now: leave the clocks alone. A stop and restart here
+     * clicks on every track of the same format. */
+    if (!s_spdif_on && s_tx_running && sample_rate == s_audio_sample_rate &&
+        factor == s_output_factor && down == s_bus_down) {
+        xSemaphoreGive(s_audio_mutex);
+        return ESP_OK;
+    }
     const uint32_t bus_rate = s_spdif_on
                                   ? 2U * (sample_rate / audio_decimate_factor(sample_rate))
                                   : sample_rate * factor / down;

@@ -237,7 +237,7 @@ static void test_audio_group_matches_the_fixed_i2s_slots(void)
      * the DAC that needs it, and the PCM5102 keeps the stop it always had. */
     assert(AUDIO_BITS_PER_SAMPLE == 16 && AUDIO_CHANNEL_COUNT == 2);
     assert(I2S_SLOT_BIT_WIDTH == AUDIO_BITS_PER_SAMPLE);
-    assert(AUDIO_DAC_STOP_DECAY == 0);
+    assert(AUDIO_DAC_STOP_DECAY == 1);
     assert(BOARD_DAC_NAME[0] != '\0');
     assert(I2S_DOUT_GPIO == 16);
     assert(I2S_BCLK_GPIO == 18);

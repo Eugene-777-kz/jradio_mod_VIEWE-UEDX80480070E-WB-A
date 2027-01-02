@@ -47,12 +47,9 @@
 
 #if AUDIO_DAC == DAC_PCM5102
 #define BOARD_DAC_NAME "PCM5102"
-/* This DAC mutes itself when the clock errs or stops, so output may be
- * stopped by disabling the channel: whatever step the dropped DMA tail would
- * have left never reaches its output. Left at 0 deliberately - this is the
- * stop path every board here has been listening to, and the decay below is
- * not worth changing it for. */
-#define AUDIO_DAC_STOP_DECAY 0
+/* The clocks stay running across a stop (board.c), so the output has to be
+ * decayed to zero first: otherwise the queued audio ends mid-waveform. */
+#define AUDIO_DAC_STOP_DECAY 1
 #elif AUDIO_DAC == DAC_NS4168
 // The PCM5102's wires, format and stop; only the name differs.
 #define BOARD_DAC_NAME "NS4168"

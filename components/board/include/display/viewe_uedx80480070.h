@@ -29,7 +29,7 @@
 /* The owner's tested values were 13 MHz, about 27 frames a second; 15 MHz
  * gives 31. If the picture drifts or stays dark, go back to 13. */
 #ifndef DISPLAY_PIXEL_CLOCK_HZ
-#define DISPLAY_PIXEL_CLOCK_HZ (13 * 1000 * 1000)
+#define DISPLAY_PIXEL_CLOCK_HZ (9 * 1000 * 1000)
 #endif
 #define RGB_HSYNC_PULSE 48
 #define RGB_HSYNC_BACK 40
